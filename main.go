@@ -2,17 +2,20 @@ package main
 
 import "net/http"
 
-type MyHandler struct{}
+func mainPage(res http.ResponseWriter, req *http.Request) {
+	res.Write([]byte("Привет!"))
+}
 
-func (h MyHandler) ServeHTTP(res http.ResponseWriter, req *http.Request) {
-	data := []byte("Привет!")
-	res.Write(data)
+func apiPage(res http.ResponseWriter, req *http.Request) {
+	res.Write([]byte("Это страница /api."))
 }
 
 func main() {
-	var h MyHandler
 
-	err := http.ListenAndServe(`:8080`, h)
+	http.HandleFunc(`/api`, apiPage)
+	http.HandleFunc(`/`, mainPage)
+
+	err := http.ListenAndServe(`:8080`, nil)
 	if err != nil {
 		panic(err)
 	}
