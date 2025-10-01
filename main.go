@@ -1,20 +1,28 @@
 package main
 
-import "net/http"
+import (
+	"fmt"
+	"net/http"
+)
 
 func mainPage(res http.ResponseWriter, req *http.Request) {
-	res.Write([]byte("Привет!"))
-}
+	body := fmt.Sprintf("Method: %s\r\n", req.Method)
+	body += "Header ===============\r\n"
+	for k, v := range req.Header {
+		body += fmt.Sprintf("%s: %v\r\n", k, v)
+	}
+	body += "Query parameters ===============\r\n"
+	for k, v := range req.URL.Query() {
+		body += fmt.Sprintf("%s: %v\r\n", k, v)
+	}
+	res.Write([]byte(body))
 
-func apiPage(res http.ResponseWriter, req *http.Request) {
-	res.Write([]byte("Это страница /api."))
 }
 
 func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc(`/api/`, apiPage)
 	mux.HandleFunc(`/`, mainPage)
 
 	err := http.ListenAndServe(`:8080`, mux)
