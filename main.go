@@ -12,10 +12,12 @@ func apiPage(res http.ResponseWriter, req *http.Request) {
 
 func main() {
 
-	http.HandleFunc(`/api`, apiPage)
-	http.HandleFunc(`/`, mainPage)
+	mux := http.NewServeMux()
 
-	err := http.ListenAndServe(`:8080`, nil)
+	mux.HandleFunc(`/api/`, apiPage)
+	mux.HandleFunc(`/`, mainPage)
+
+	err := http.ListenAndServe(`:8080`, mux)
 	if err != nil {
 		panic(err)
 	}
